@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-3">AI Image Generator</h3>
+
+<form method="post">
+    <input
+        type="text"
+        name="prompt"
+        class="form-control mb-3"
+        placeholder="Describe the image you want..."
+        required
+    >
+    <button class="btn btn-primary">Generate Image</button>
+</form>
+
+{% if image_url %}
+<hr>
+<h5>Prompt:</h5>
+<p>{{ prompt }}</p>
+<img src="{{ image_url }}" class="img-fluid rounded">
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="mb-3">Personal AI Chatbot</h3>
+
+    <div class="mb-3">
+        <input
+            type="text"
+            id="userInput"
+            class="form-control"
+            placeholder="Type your message here..."
+        />
+    </div>
+
+    <button id="sendButton" class="btn btn-primary mb-3">
+        Send
+    </button>
+
+    <div
+        id="chatHistory"
+        class="border rounded p-3"
+        style="height: 300px; overflow-y: auto; background: #ffffff;"
+    ></div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    console.log("JS loaded");
+
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws");
+
+    ws.onopen = () => {
+        console.log("WebSocket connected");
+    };
+
+    ws.onmessage = (event) => {
+        const chatHistory = document.getElementById("chatHistory");
+
+        const msg = document.createElement("div");
+        msg.style.marginBottom = "8px";
+        msg.style.color = "#000";
+        msg.innerHTML = "<strong>Bot:</strong> " + event.data;
+
+        chatHistory.appendChild(msg);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+
+        document.getElementById("sendButton").disabled = false;
+    };
+
+    const sendButton = document.getElementById("sendButton");
+    const userInput = document.getElementById("userInput");
+
+    sendButton.addEventListener("click", () => {
+        const message = userInput.value.trim();
+        if (message === "") return;
+
+        const chatHistory = document.getElementById("chatHistory");
+
+        const msg = document.createElement("div");
+        msg.style.marginBottom = "8px";
+        msg.style.color = "#000";
+        msg.innerHTML = "<strong>You:</strong> " + message;
+
+        chatHistory.appendChild(msg);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+
+        ws.send(message);
+        userInput.value = "";
+        sendButton.disabled = true;
+    });
+</script>
+{% endblock %}
